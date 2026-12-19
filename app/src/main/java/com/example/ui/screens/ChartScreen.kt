@@ -68,6 +68,8 @@ import com.example.ui.theme.TextTertiary
 fun ChartScreen(
     uiState: ApexUiState,
     currentBrokerOffset: Double,
+    isFirebaseConfigured: Boolean,
+    onOpenFirebaseConfig: () -> Unit,
     onOpenCalibration: () -> Unit,
     onSelectTimeframe: (Timeframe) -> Unit,
     onToggleEma: () -> Unit,
@@ -358,6 +360,8 @@ fun ChartScreen(
             AiConfluenceCard(
                 aiUiState = uiState.aiUiState,
                 enabled = mtf != null && signal != null,
+                isFirebaseConfigured = isFirebaseConfigured,
+                onOpenFirebaseConfig = onOpenFirebaseConfig,
                 onAnalyze = onRunAiAnalysis
             )
         }
@@ -381,6 +385,8 @@ fun ChartScreen(
 private fun AiConfluenceCard(
     aiUiState: AiUiState,
     enabled: Boolean,
+    isFirebaseConfigured: Boolean,
+    onOpenFirebaseConfig: () -> Unit,
     onAnalyze: () -> Unit
 ) {
     Column(
@@ -480,6 +486,23 @@ private fun AiConfluenceCard(
                     text = aiUiState.message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = RoseBear
+                )
+            }
+        }
+
+        if (!isFirebaseConfigured || (aiUiState is AiUiState.Error && aiUiState.message.contains("google-services", ignoreCase = true))) {
+            OutlinedButton(
+                onClick = onOpenFirebaseConfig,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("chart_import_firebase_json_button"),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "Import / Paste google-services.json",
+                    color = GoldTarget,
+                    style = MaterialTheme.typography.titleSmall
                 )
             }
         }

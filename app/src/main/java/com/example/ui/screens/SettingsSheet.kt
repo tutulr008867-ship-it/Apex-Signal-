@@ -42,6 +42,8 @@ import com.example.ui.theme.TextTertiary
 fun SettingsBottomSheet(
     settings: EngineSettings,
     hasNotificationPermission: Boolean,
+    firebaseConfigStatus: com.example.ai.FirebaseConfigStatus,
+    onOpenFirebaseConfig: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onTogglePushAlerts: (Boolean) -> Unit,
     onToggleAutoRotate: (Boolean) -> Unit,
@@ -152,6 +154,30 @@ fun SettingsBottomSheet(
                         )
                     }
                 }
+            }
+
+            // Firebase Config (google-services.json) import/paste
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    onDismiss()
+                    onOpenFirebaseConfig()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("settings_import_firebase_json_button"),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                val label = if (firebaseConfigStatus.isInitialized) {
+                    "Firebase JSON: ${firebaseConfigStatus.projectId ?: "Connected"} (Edit)"
+                } else {
+                    "Import / Paste google-services.json"
+                }
+                Text(
+                    text = label,
+                    color = if (firebaseConfigStatus.isInitialized) EmeraldBull else CyanAccent,
+                    style = MaterialTheme.typography.titleSmall
+                )
             }
 
             Text(

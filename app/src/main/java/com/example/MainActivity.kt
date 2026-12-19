@@ -87,6 +87,8 @@ class MainActivity : ComponentActivity() {
 
         // STEP 1: Configure Firebase App Check with launch intent before UI/ViewModels
         configureAppCheck(this, intent)
+        // Fallback: if APK was built without google-services.json, restore user-imported config
+        com.example.ai.FirebaseConfigImporter.tryInitializeFromSavedJson(this, intent)
 
         // Ensure notification channel exists on launch
         SignalNotificationManager.ensureChannel(this)
@@ -98,6 +100,7 @@ class MainActivity : ComponentActivity() {
             ApexSignalsTheme {
                 ApexSignalsApp(
                     deepLinkSymbol = pendingSymbol,
+                    launchIntent = intent,
                     onConsumeDeepLink = { pendingSymbol = null }
                 )
             }
@@ -114,6 +117,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ApexSignalsApp(
     deepLinkSymbol: String?,
+    launchIntent: Intent?,
     onConsumeDeepLink: () -> Unit,
     viewModel: ApexViewModel = viewModel()
 ) {
@@ -130,6 +134,10 @@ fun ApexSignalsApp(
     var hasNotifPermission by remember {
         mutableStateOf(SignalNotificationManager.hasNotificationPermission(context))
     }
+    var firebaseStatus by remember {
+        mutableStateOf(com.example.ai.FirebaseConfigImporter.getStatus(context))
+    }
+    var firebaseDialogOpen by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -273,6 +281,8 @@ fun ApexSignalsApp(
                 AppTab.CHART -> ChartScreen(
                     uiState = uiState,
                     currentBrokerOffset = brokerOffsets[uiState.selectedInstrument.symbol] ?: 0.0,
+                    isFirebaseConfigured = firebaseStatus.isInitialized,
+                    onOpenFirebaseConfig = { firebaseDialogOpen = true },
                     onOpenCalibration = { viewModel.openCalibrationDialog(true) },
                     onSelectTimeframe = { viewModel.selectTimeframe(it) },
                     onToggleEma = { viewModel.toggleEmaOverlay() },
@@ -299,6 +309,8 @@ fun ApexSignalsApp(
         SettingsBottomSheet(
             settings = settings,
             hasNotificationPermission = hasNotifPermission,
+            firebaseConfigStatus = firebaseStatus,
+            onOpenFirebaseConfig = { firebaseDialogOpen = true },
             onRequestNotificationPermission = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -309,6 +321,15 @@ fun ApexSignalsApp(
             onSelectRiskReward = { viewModel.updateRiskRewardMode(it) },
             onSelectRefreshInterval = { viewModel.updateRefreshInterval(it) },
             onDismiss = { viewModel.openSettingsSheet(false) }
+        )
+    }
+
+    if (firebaseDialogOpen) {
+        com.example.ui.screens.FirebaseJsonDialog(
+            currentStatus = firebaseStatus,
+            launchIntent = launchIntent,
+            onStatusChanged = { updated -> firebaseStatus = updated },
+            onDismiss = { firebaseDialogOpen = false }
         )
     }
 
