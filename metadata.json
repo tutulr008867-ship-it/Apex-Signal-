@@ -1,0 +1,6 @@
+{
+  "name": "Apex Signals",
+  "description": "Multi-timeframe trading signals, live charts, technical indicators, TP/SL auto-rotation, and AI confluence analysis for Forex, Metals, Crypto, and Energy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
