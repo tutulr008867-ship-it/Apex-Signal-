@@ -168,7 +168,16 @@ class AiMarketAnalyst {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "AI market analysis failed", e)
-            Result.failure(e)
+            val raw = e.localizedMessage.orEmpty()
+            val friendly = if (raw.contains("Default FirebaseApp is not initialized", ignoreCase = true)) {
+                IllegalStateException(
+                    "Firebase is not configured in this APK (missing app/google-services.json). " +
+                        "Include google-services.json in your GitHub build (or set GOOGLE_SERVICES_JSON_BASE64 secret) and rebuild."
+                )
+            } else {
+                e
+            }
+            Result.failure(friendly)
         }
     }
 }

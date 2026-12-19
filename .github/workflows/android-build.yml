@@ -66,6 +66,19 @@ jobs:
             cp .env.example .env
           fi
 
+      - name: Prepare google-services.json for Firebase AI
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            echo "Restored app/google-services.json from secret."
+          elif [ ! -f app/google-services.json ]; then
+            echo "::warning::app/google-services.json is missing. The APK will build, but Firebase AI analysis will fail with 'Default FirebaseApp is not initialized'. Add app/google-services.json or set the GOOGLE_SERVICES_JSON_BASE64 GitHub secret."
+          else
+            echo "Using app/google-services.json from repository."
+          fi
+
       - name: Prepare Debug Keystore
         if: ${{ inputs.build_type != 'release' }}
         run: |
